@@ -14,6 +14,7 @@ export const listMedia = defineTool({
   schema: {
     directory_path: z.string().describe("Path to directory to scan for media files").default(os.homedir()),
   },
+  paths: ["directory_path"],
   handler: async ({ directory_path }) => {
     const items = await mediaService.listMediaFiles(directory_path);
     return {
@@ -37,6 +38,7 @@ export const viewImage = defineTool({
   schema: {
     file_path: z.string().describe("Path to the image file to display"),
   },
+  paths: ["file_path"],
   handler: async ({ file_path }) => {
     const mediaType = MediaService.getMediaType(file_path);
     if (mediaType !== "image") {
@@ -55,6 +57,7 @@ export const getMediaInfo = defineTool({
   schema: {
     file_path: z.string().describe("Path to the media file to analyze"),
   },
+  paths: ["file_path"],
   handler: async ({ file_path }) => {
     const info = await mediaService.getMediaInfo(file_path);
     return { action: "get_media_info", ...info };
@@ -69,6 +72,7 @@ export const viewVideo = defineTool({
   schema: {
     file_path: z.string().describe("Path to the video file to view"),
   },
+  paths: ["file_path"],
   handler: async ({ file_path }) => {
     const mediaType = MediaService.getMediaType(file_path);
     if (mediaType !== "video") {
@@ -87,6 +91,7 @@ export const viewAudio = defineTool({
   schema: {
     file_path: z.string().describe("Path to the audio file to view"),
   },
+  paths: ["file_path"],
   handler: async ({ file_path }) => {
     const mediaType = MediaService.getMediaType(file_path);
     if (mediaType !== "audio") {

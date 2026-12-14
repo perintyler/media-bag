@@ -35,6 +35,7 @@ export const identify = defineTool({
   schema: {
     file_path: z.string().describe("Path to the file to identify"),
   },
+  paths: ["file_path"],
   handler: async ({ file_path }) => {
     const size = await sizeOf(file_path);
     return await identifyFile(file_path, size);
@@ -58,6 +59,7 @@ export const convert = defineTool({
     height: z.number().int().positive().optional().describe("Resize height in pixels"),
     quality: z.number().int().min(1).max(100).optional().describe("Quality 1-100 for lossy formats like jpg and webp"),
   },
+  paths: ["input_path", "output_path"],
   handler: async ({ input_path, to, output_path, width, height, quality }) => {
     const size = await sizeOf(input_path);
     const identified = await identifyFile(input_path, size);
@@ -108,6 +110,7 @@ export const inspectImage = defineTool({
   schema: {
     file_path: z.string().describe("Path to the image"),
   },
+  paths: ["file_path"],
   handler: async ({ file_path }) => {
     await sizeOf(file_path);
     return { action: "inspect_image", ...(await imageInfo(file_path)) };
@@ -132,6 +135,7 @@ export const transcodeMedia = defineTool({
     start_seconds: z.number().min(0).optional().describe("Trim: start offset in seconds"),
     duration_seconds: z.number().positive().optional().describe("Trim: duration in seconds"),
   },
+  paths: ["input_path", "output_path"],
   handler: async ({ input_path, to, output_path, video_codec, audio_codec, bitrate, audio_only, start_seconds, duration_seconds }) => {
     await sizeOf(input_path);
     const outPath = output_path ?? defaultOutput(input_path, to);
@@ -157,6 +161,7 @@ export const inspectMedia = defineTool({
   schema: {
     file_path: z.string().describe("Path to the audio or video file"),
   },
+  paths: ["file_path"],
   handler: async ({ file_path }) => {
     await sizeOf(file_path);
     return { action: "inspect_media", file_path, ...(await probe(file_path)) };
@@ -176,6 +181,7 @@ export const convertDocumentTool = defineTool({
     to: z.string().describe("Target format, e.g. 'docx', 'html', 'md', 'pdf'"),
     output_path: z.string().optional().describe("Output path (default: same name with the new extension)"),
   },
+  paths: ["input_path", "output_path"],
   handler: async ({ input_path, to, output_path }) => {
     await sizeOf(input_path);
     const sourceFormat = extname(input_path).slice(1).toLowerCase();
@@ -199,6 +205,7 @@ export const pdfToImagesTool = defineTool({
     first_page: z.number().int().positive().optional().describe("First page to render (1-based)"),
     last_page: z.number().int().positive().optional().describe("Last page to render"),
   },
+  paths: ["input_path", "output_prefix"],
   handler: async ({ input_path, output_prefix, format, dpi, first_page, last_page }) => {
     await sizeOf(input_path);
     const prefix = output_prefix ?? join(dirname(input_path), basename(input_path, extname(input_path)));
@@ -217,6 +224,7 @@ export const pdfTextTool = defineTool({
     first_page: z.number().int().positive().optional().describe("First page (1-based)"),
     last_page: z.number().int().positive().optional().describe("Last page"),
   },
+  paths: ["file_path"],
   handler: async ({ file_path, first_page, last_page }) => {
     await sizeOf(file_path);
     const text = await pdfText(file_path, first_page, last_page);
@@ -240,6 +248,7 @@ export const status = defineTool({
   name: "status",
   description: "Report which conversion engines are installed and what each one enables.",
   schema: {},
+  paths: [],
   handler: async () => {
     const engines = [
       { name: "magick", enables: "most image conversion (png/jpg/webp/gif/tiff/bmp/ico, RAW read)", install: "brew install imagemagick" },
